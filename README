@@ -1,0 +1,31 @@
+# Host-Simulated Embedded Ring Buffer & Linker Analyzer
+
+A deterministic, non-blocking ring buffer written in bare-metal style C99, controlled by a Finite State Machine (FSM), paired with a Python host-side test harness and `.map` file memory analyzer.
+
+## Architecture
+- **Embedded C Core (`src/`):** Zero-allocation (`no malloc`) circular buffer with explicit FSM states (`IDLE`, `RECEIVING`, `FULL`, `OVERFLOW_ERROR`) designed for UART/SPI DMA simulation.
+- **Python Test Harness (`tools/test_harness.py`):** Compiles the C module as a shared library and injects simulated burst data via `ctypes` to verify state transitions and edge cases.
+- **Memory Footprint Analyzer (`tools/map_analyzer.py`):** Parses GCC/Clang linker `.map` files to track `.bss`, `.data`, and `.text` symbol sizes.
+
+## Quick Start (Linux / macOS / WSL2)
+
+Build the shared library, test executable, and linker `.map` file:
+```bash
+make all
+```
+
+Run the Python data-injection test suite:
+```bash
+python3 tools/test_harness.py
+```
+
+Analyze the generated linker `.map` file:
+```bash
+python3 tools/map_analyzer.py build/firmware.map
+```
+
+## Roadmap
+- [ ] Add framing protocol parser (SOF/EOF + CRC16) on top of the ring buffer
+- [ ] Implement watermark thresholds (high/low watermarks for flow control)
+- [ ] Add multi-build memory diffing in `map_analyzer.py`
+- [ ] Add automated pytest suite for fuzzing packet streams
